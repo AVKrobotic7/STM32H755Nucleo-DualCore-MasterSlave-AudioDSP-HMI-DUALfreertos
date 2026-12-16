@@ -26,7 +26,6 @@
 | assembled board,  STM32H755ZI-Q NUCLEO, display GMT024-08, external buttons, with audio decoder chips  | 
 | :---: |
 | ![Hardware Setup](docs/board.jpg) | 
-
 | :---: |
 | ![Hardware Setup](docs/mikrofon.jpg) | 
 
