@@ -24,21 +24,17 @@
 ### Hardware Prototype
 
 | assembled board,  STM32H755ZI-Q NUCLEO, display GMT024-08, external buttons, with audio decoder chips  | 
-
 | :---: |
 | ![Hardware Setup](docs/board.jpg) | 
-
 
 | :---: |
 | ![Hardware Setup](docs/mikrofon.jpg) | 
 
 | Display 1: LIVE MIC PASSTHRU (Button 1) | Display 2: STREAM RECORD (Button 2) |  
-
 | :---: | :---: |
 | ![Screen 1](docs/screen1.jpg) |![ Screen 2](docs/screen2.jpg) | 
 
 | Display 3: WAVE PLAYER (Button 3) | Display 4: 7-BAND ANALYSER (Button 4) |  
-
 | :---: | :---: |
 | ![Screen 1](docs/screen3.jpg) |![ Screen 2](docs/screen4.jpg) | 
 
