@@ -19,6 +19,30 @@
 * **Cortex-M4 Core (200 MHz)** drives the color **ST7789 (GMT024-08, 320×240)** TFT display, hardware **RTC**, PID controller mimic diagram, scrolling status ticker, and control keypad.
 
 ---
+## 📸 Hardware Setup & UI Screenshots
+
+### Hardware Prototype
+
+| assembled board,  STM32H755ZI-Q NUCLEO, display GMT024-08, external buttons, with audio decoder chips  | 
+
+| :---: |
+| ![Hardware Setup](docs/board.jpg) | 
+
+
+| :---: |
+| ![Hardware Setup](docs/mikrofon.jpg) | 
+
+| Display 1: LIVE MIC PASSTHRU (Button 1) | Display 2: STREAM RECORD (Button 2) |  
+
+| :---: | :---: |
+| ![Screen 1](docs/screen1.jpg) |![ Screen 2](docs/screen2.jpg) | 
+
+| Display 3: WAVE PLAYER (Button 3) | Display 4: 7-BAND ANALYSER (Button 4) |  
+
+| :---: | :---: |
+| ![Screen 1](docs/screen3.jpg) |![ Screen 2](docs/screen4.jpg) | 
+
+---
 ## ⚙️ Detailed STM32CubeMX Configuration (`Projekt25.ioc`)
 
 The project is configured in **STM32CubeMX v6.17.0** (`STM32Cube FW_H7 V1.13.0`) for the dual-core **STM32H755ZIT6** microcontroller (`LQFP144` package) with strict peripheral partitioning between the **Cortex-M7** and **Cortex-M4** execution contexts.
