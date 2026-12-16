@@ -247,7 +247,7 @@ flowchart LR
 
 ## 👨‍💻 Author & Development Platform
 
-* **Author:** Fujitsu_PC (AVKrobotics)
+* **Author:** AVKrobotics
 * **Location:** Kyiv, Ukraine
 * **Target Hardware Platform:** STMicroelectronics **NUCLEO-H755ZI-Q (MB1363)** (`STM32H755ZIT6`, Dual-Core Cortex-M7 @ 400 MHz + Cortex-M4 @ 200 MHz) + **ST7789 (GMT024-08)** 320×240 TFT + 4× `MAX4466` + 2× `INMP441` + `BTE18-10`
 * **IDE & Toolchain:** STM32CubeIDE / STM32CubeMX (`arm-none-eabi-gcc`, FreeRTOS CMSIS-RTOS v2, FatFS)
