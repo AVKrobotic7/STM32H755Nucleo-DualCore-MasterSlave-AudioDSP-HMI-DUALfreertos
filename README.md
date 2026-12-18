@@ -245,6 +245,10 @@ flowchart LR
 
 ---
 
+| diagram | 
+| :---: |
+| ![Hardware Setup](docs/diagram.svg) | 
+
 ## 👨‍💻 Author & Development Platform
 
 * **Author:** AVKrobotics
