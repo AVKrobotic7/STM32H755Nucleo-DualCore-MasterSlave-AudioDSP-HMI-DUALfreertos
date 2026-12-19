@@ -3,6 +3,58 @@
 > **⚠️ WORK IN PROGRESS (INITIAL DEVELOPMENT):**  
 > This repository contains the early-stage firmware architecture for the dual-core **STM32H755ZI-Q** audio DSP & HMI workstation. Hardware boot synchronization (`HSEM`), `SRAM4` shared memory bridge, 6-channel audio capture (`CM7`), and low-level `ST7789` drivers (`CM4`) are implemented; the 4-screen UI and multi-mic spectrum pipeline are currently under active development.
 
+---
+
+## 🛠️ Dual-Core STM32H755 Engineering Rules & Practical Gotchas
+
+Developing an Asymmetric Multi-Processing (**AMP**) project on **STM32H755** (`Cortex-M7` + `Cortex-M4`) in STM32CubeMX and STM32CubeIDE requires following specific architectural and workflow rules to prevent clock conflicts, DMA cache corruption, and linker duplication errors:
+
+1. **Clock Domain Partitioning (`SystemClock_Config` & `RCC_PLL1VCOWIDE`):**
+   * Digital MEMS microphones (**INMP441**) require exact audio-rate clocks (`PLL3`), which differ from display SPI timing requirements. **Cortex-M7** must run at maximum performance (`400 MHz`) to handle real-time audio DMA and USB, while **Cortex-M4** (`200 MHz`) manages the slower TFT display updates without stalling audio interrupts.
+2. **Maximum Core Power Regulation (`VOS1`):**
+   * Always configure the internal power regulator to **Voltage Scale 1 (`VOS1`)** without low-power throttling (`HAL_PWREx_ConfigSupply` + `__HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1)`). This prevents voltage drops and clock lock failures when initializing high-speed PLLs and peripheral buses.
+3. **Mandatory MPU Non-Cacheable Region Setup (`Cortex-M7`):**
+   * Because Cortex-M7 has an L1 data cache, DMA buffers (`RAM_D2` at `0x30000000`) and inter-core shared memory (`SRAM4` at `0x38000000`) must be explicitly marked as **Shareable & Non-Cacheable** in `MPU_Config()` to avoid cache coherency bugs:
+   ```c
+   void MPU_Config(void) {
+     MPU_Region_InitTypeDef MPU_InitStruct = {0};
+     HAL_MPU_Disable();
+
+     MPU_InitStruct.Enable           = MPU_REGION_ENABLE;
+     MPU_InitStruct.Number           = MPU_REGION_NUMBER0;
+     MPU_InitStruct.BaseAddress      = 0x30000000; // RAM_D2 for DMA1
+     MPU_InitStruct.Size             = MPU_REGION_SIZE_256KB;
+     MPU_InitStruct.SubRegionDisable = 0x00;
+     MPU_InitStruct.TypeExtField     = MPU_TEX_LEVEL1;
+     MPU_InitStruct.AccessPermission = MPU_REGION_FULL_ACCESS;
+     MPU_InitStruct.DisableExec      = MPU_INSTRUCTION_ACCESS_DISABLE;
+     MPU_InitStruct.IsShareable      = MPU_ACCESS_SHAREABLE;
+     MPU_InitStruct.IsCacheable      = MPU_ACCESS_NOT_CACHEABLE;
+     MPU_InitStruct.IsBufferable     = MPU_ACCESS_NOT_BUFFERABLE;
+
+     HAL_MPU_ConfigRegion(&MPU_InitStruct);
+     HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
+   }
+   ```
+4. **Shared HAL Drivers (`CM7` → `CM4`):**
+   * In a dual-core STM32CubeMX project, **Cortex-M4** shares the HAL driver source files generated under the **Cortex-M7** project tree rather than maintaining a separate duplicate HAL folder.
+5. **Manual `Middlewares/Third_Party` (FreeRTOS) Management:**
+   * When regenerating code in STM32CubeMX, `Third_Party` middleware files (such as FreeRTOS ports) may be wiped or skipped, or HAL peripheral functions may get duplicated in `main.c` if separate `.c/.h` generation is unchecked. Always verify `Third_Party` sources from the STM32CubeH7 repository and clean up unused port files after regeneration.
+6. **Multi-Threaded Thread-Safe Strategy in Project Manager:**
+   * In CubeMX **Project Manager → Code Generator**, always enable multi-threaded/reentrant library support so `malloc` and standard C libraries operate safely across FreeRTOS tasks.
+7. **SWD Debug Interface (`Serial Wire`):**
+   * Explicitly enable **`SYS → Debug: Serial Wire`** on the **Cortex-M7** context in CubeMX; otherwise, ST-LINK flashing and debugging will lock out after the first firmware upload.
+8. **Custom Bit-Bang SPI Driver for Chinese TFT Displays (`ST7789`):**
+   * Hardware HAL SPI often runs at excessive speeds or incompatible clock phase/polarity (`Mode 2`) for budget Chinese TFT modules (rated around `1 MHz` in `Mode 0 / Mode 3`). A custom software **Bit-Bang** driver (`lcd_gmt.c`) provides deterministic timing and ~100% reliability compared to hardware SPI on long breadboard wires.
+9. **Common Shared Folder (`Common/Inc/shared_space.h`):**
+   * Place all inter-processor headers (such as `shared_space.h` mapped to `SRAM4`) inside the shared `Common/Inc/` directory and add its path to the include/linker settings of **both** `CM7` and `CM4` subprojects.
+10. **Separate Compilation & Dual-Core Launch:**
+    * `CM7` and `CM4` binaries are compiled independently as separate targets in STM32CubeIDE, but the debug/run configuration must load **both** `.elf` binaries onto the MCU together so `CM7` can release `HSEM_ID_0` to wake `CM4`.
+11. **Versioned Snapshot Backups (`STM32/Work` Workflow):**
+    * Maintain the active workspace on a dedicated drive (e.g., a 64 GB USB drive under `STM32/Projekt25`) and save numbered snapshots (`Projekt25001`, `Projekt25002`, ...) into `STM32/Work/` alongside a changelog file (`opis.txt`). In complex dual-core development, roughly 3 out of every 10 architectural experiments require rolling back to a known-good snapshot.
+
+---
+
 ### 🚧 Development Roadmap & Current Status
 - [x] Dual-core hardware boot synchronization (`Cortex-M7` @ 400 MHz + `Cortex-M4` @ 200 MHz via `HSEM_ID_0`)
 - [x] Non-cacheable MPU shared memory bridge in `SRAM4` (`0x38000000`)
