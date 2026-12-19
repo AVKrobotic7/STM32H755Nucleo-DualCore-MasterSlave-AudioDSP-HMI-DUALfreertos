@@ -189,9 +189,9 @@ The project is configured in **STM32CubeMX v6.17.0** (`STM32Cube FW_H7 V1.13.0`)
 ## 🏗 Dual-Core System Architecture Diagram (Mermaid)
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph CM7 ["Cortex-M7 Core (400 MHz) — Real-Time Audio DSP & USB"]
-        direction TB
+        direction LR
         M_ADC["ADC1 (PA3,PA4) + ADC2 (PA6,PB1)<br/>4x MAX4466 (16-bit DMA2_Stream0/1)"]
         M_SAI["SAI3_Block_A (PD0,PD1,PD4)<br/>2x INMP441 (__builtin_popcount)"]
         T_MIC["MicTask (osPriorityRealtime)<br/>6-Ch Mixer + HPF/LPF + Intro Tone"]
@@ -217,7 +217,7 @@ flowchart LR
     end
 
     subgraph CM4 ["Cortex-M4 Core (200 MHz) — HMI, Display & Keypad"]
-        direction TB
+        direction LR
         T_HMI["DisplayTask (osPriorityNormal)<br/>PID Mimic + 4-Ch VU + Ticker"]
         T_KEY["KeyboardTask (osPriorityBelowNormal)<br/>Menu Buttons (PG10..PG13, PC13)"]
         RTC["Hardware RTC (LSI)<br/>24h Clock & File Timestamp"]
